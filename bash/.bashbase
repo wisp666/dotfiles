@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+
+bashbase_source=$(realpath -- "${BASH_SOURCE[0]}") || return 1
+bashbase_dir=${bashbase_source%/*}
+
+bashbase_load_modules() {
+    local module
+    for module in colours.sh ls-colours.sh prompt.sh git.sh history.sh aliases.sh functions.sh; do
+        if [ -r "$bashbase_dir/scripts/$module" ]; then
+            # shellcheck disable=SC1090
+            source "$bashbase_dir/scripts/$module" || return
+        fi
+    done
+}
+
+bashbase_load_local() {
+    if [ -r "$HOME/.bashbase.local" ]; then
+        # shellcheck disable=SC1091
+        source "$HOME/.bashbase.local" || return
+    fi
+}
+
+bashbase_reload() {
+    local module
+    local role
+    for module in colours ls_colours prompt git history aliases functions; do
+        unset "bashbase_${module}_loaded"
+    done
+    unset BASHBASE_THEME BASHBASE_COLOUR_MODE
+    for role in USERNAME DIRECTORY GIT GIT_STATUS DATETIME SEPARATOR INPUT ERROR SUCCESS WARNING VENV ROOT; do
+        unset "BASHBASE_COLOUR_OVERRIDE_$role"
+    done
+    bashbase_load_local && bashbase_load_modules
+}
+
+if [[ $- == *i* ]]; then
+    bashbase_load_local || return
+    bashbase_load_modules || return
+fi
+
+unset bashbase_source module
