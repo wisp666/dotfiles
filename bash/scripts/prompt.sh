@@ -22,6 +22,11 @@ bashbase_prompt_register() {
 
 bashbase_prompt_title() {
     local title=${PWD/#$HOME/\~}
+
+    if [[ -n ${SSH_CONNECTION:-} || -n ${SSH_TTY:-} ]]; then
+        title="${HOSTNAME%%.*}: $title"
+    fi
+
     title=${title//[[:cntrl:]]/}
     printf '\033]0;%s\007' "$title"
 }
